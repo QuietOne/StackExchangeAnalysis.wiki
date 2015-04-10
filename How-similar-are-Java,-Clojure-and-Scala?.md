@@ -14,7 +14,7 @@ The assumption is that Java related topics describes feature of Java (problems, 
 
 ###"NetworkClosure" metric implementation
 In this stage of calculation there are Nodes that represents Tags (topics), and two different relationships (Synonyms and Related). We should find how percent of all related topics from one tag and another are related to both. 
-![test](/home/tihomir/Downloads/graph.db)
+![Graph Tags](https://github.com/QuietOne/StackExchangeAnalysis/blob/master/graph_tags.png)
 
 There are 4 cases to this problem:
 1. (FirstTag) - related - () - related - (SecondTag)
