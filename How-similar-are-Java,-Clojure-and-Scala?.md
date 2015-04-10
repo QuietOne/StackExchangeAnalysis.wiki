@@ -17,19 +17,21 @@ In this stage of calculation there are Nodes that represents Tags (topics), and 
 ![Graph Tags](https://github.com/QuietOne/StackExchangeAnalysis/blob/master/graph_tags.png)
 
 There are 4 cases to this problem:
+```
 1. (FirstTag) - related - () - related - (SecondTag)
 2. (FirstTag) - synonym - () - related - () - related - (SecondTag)
 3. (FirstTag) - related - () - related - () - synonym - (SecondTag)
 4. (FirstTag) - synonym - () - related - () - related - () - synonym - (SecondTag)
+```
 
 The sum of this paths are similarCount. The sum of all related topics is sum of all related tags to first (including ones related to synonyms) and all related tags to second minus similarCount (as it was included twice).
 
 Network closure = similarCount / sum * 100
 
 ##Result
-'''java
+```
 Network closures between:
 Java & Scala:    31.914893617021278
 Clojure & Scala: 39.53488372093023
 Java & Clojure:  69.44444444444444
-'''
+```
