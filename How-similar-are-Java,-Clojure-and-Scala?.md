@@ -24,7 +24,7 @@ Interval for tagSimilarity is [0,100], it is represented in percents and bigger 
 ####The practicality of tag similarity
 Given the assumption that Java related tags describes feature of Java (problems, interests...), we can calculate how similar are Java, Clojure and Scala by how many of the Java related tags are also related to Clojure and Scala. In general social network this does not apply, but in this situation, given the data in this format, Tag similarity metric really intuitively explains what it does.
 
-##Implementation quirks
+##Procedure for calculating tag similarity
 ###1. Changing the metric to suit the needs of data
 Tag similarity metrics would be easy to implement if there were only one node type (tag) and only one relationship between them (models.RelatedTagsEdge). This is not the case, and so there will be changes in calculating tag similarity. The main idea of tag similarity is the same, we search for FN for models.RelatedTagsEdge, but before can do that we should group tags with models.SynonymTagsEdge between them as one complex tag. In practice this means that definition of FN will change FN will not be only the first neighbor of that tag, but the first neighbor of any its synonym tags.
 
