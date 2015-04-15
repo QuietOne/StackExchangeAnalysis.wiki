@@ -3,6 +3,7 @@ For any given tag recommend to user questions that he can find amusing to read.
 
 ##The ideas for solution
 It is possible to recommend question:
+
 1. based on its properties (answer_counts, is_answered, score, last_activity_date...)
 2. posted by the person who is by some metrics important node in graph for the given tag)  
 3. based on some centrality degree of question for the given tag
