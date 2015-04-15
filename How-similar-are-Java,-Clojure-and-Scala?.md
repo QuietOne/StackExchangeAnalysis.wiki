@@ -42,11 +42,14 @@ Java synonym tags are: jre, java-libraries, jdk, core-java, j2se... With these t
 At this stage, we have all needed data to calculate tag similarity. We just need to go through graph and count FNs and SFNs. 
 
 Calculating FN can be separed in 2 different pattern matching inside of graph:
-1. getting the related tag
-` (t1:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag) `
-
-2. getting the related tag of the synonym tag
-` (t1:Tag)-[:`models.SynonymTagsEdge`]-(:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag) `
+*  getting the related tag
+```
+(t1:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag) 
+```
+* getting the related tag of the synonym tag
+```
+(t1:Tag)-[:`models.SynonymTagsEdge`]-(:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag)
+```
 
 Because it is possible that two or more synonym tags are related to the same tag, we should count only tags with the different names. There is also possibility for the first and second case to overlap, so we used union of this queries before counting them.
 
@@ -63,7 +66,7 @@ With these calculation there is one more thing that should be noticed. We don't 
 
 ##Result
 ```
-Network closures between:
+Tag similarity between:
 Java & Scala:    31.914893617021278
 Clojure & Scala: 39.53488372093023
 Java & Clojure:  69.44444444444444
