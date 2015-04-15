@@ -43,10 +43,10 @@ At this stage, we have all needed data to calculate tag similarity. We just need
 
 Calculating FN can be separed in 2 different pattern matching inside of graph:
 1. getting the related tag
-``` (t1:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag) ```
+` (t1:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag) `
 
 2. getting the related tag of the synonym tag
-``` (t1:Tag)-[:`models.SynonymTagsEdge`]-(:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag) ```
+` (t1:Tag)-[:`models.SynonymTagsEdge`]-(:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag) `
 
 Because it is possible that two or more synonym tags are related to the same tag, we should count only tags with the different names. There is also possibility for the first and second case to overlap, so we used union of this queries before counting them.
 
