@@ -24,7 +24,7 @@ tagSimilarity = number_of_SFNs(firstTag, secondTag) / count_union(FNs(firstTag),
 Interval for tagSimilarity is [0,100], it is represented in percents and bigger numbers represents greater similarity.
 
 ####The example for tag similarity principle
-Given the assumption that Java related tags describes feature of Java (problems, interests...), we can calculate how similar are Java, Clojure and Scala by how many of the Java related tags are also related to Clojure and Scala. In general social network this does not apply, but in this situation, given the data in this format, Tag similarity metric really intuitively explains what it does.
+Given the assumption that Java related tags describes feature of Java (problems, interests...), we can calculate how similar are Java, Clojure and Scala by how many of the Java related tags are also related to Clojure and Scala. In general graph this assumption does not apply, but in this situation, given the data in this format, the metric's name "Tag similarity" describes well what this metric does.
 
 ##Procedure for calculating tag similarity
 ###1. Changing the metric to suit the needs of data
