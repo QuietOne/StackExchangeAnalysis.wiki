@@ -1,10 +1,11 @@
-##Data used for creating social graph
+##Data used for creating topics graph
 ###Nodes
-####Tag object
-Tag object is considered self-explanatory, so there will not be further discussion for its usage. The main attribute that will be used is the "name" parameter. It is unique property for all tag objects.
-###Relationship
+####Tag node
+Tag node represents category, topic defined by StackExchange. It is used by StackExchange to make clusters and filter questions. The main attribute that will be used is the "name" parameter. It is unique property for all tag objects.
+###Relationships
+All relationships are bidirectional (Images have been taken directly from Neo4j database, which only contains directional relationship, so please, ignore the direction on relationships on these images).
 ####models.RelatedTagsEdge
-It is used between two tags and it represents that one tag is related to other. This relationship is given by StackExchange API. For question how did they do that, is unknown and it is irrelevant for this example.
+It is used between two tags and it represents that one tag is related to other. This relationship is given by StackExchange API.
 ####models.SynonymTagsEdge
 It is used between two tags and it represents that one tag is synonym to other. This relationship is also given by StackExchange API. 
 
@@ -17,11 +18,12 @@ Tag similarity is custom-made metric that calculates for two tags how many first
 In given image, we can see that artificial-intelligence (it says artificial-..., but I know better :D ) is first neighbor of tag logic and tag lisp. In further text, they will be named as shared first neighbors (SFN), for purpose of easier explanation. 
 
 ```
-tagSimilarity = number_of_SFNs(firstTag, secondTag) / number_of_FNs(firstTag + secondTag) * 100  
+tagSimilarity = number_of_SFNs(firstTag, secondTag) / count_union(FNs(firstTag), FNs(secondTag)) * 100
 ```
+
 Interval for tagSimilarity is [0,100], it is represented in percents and bigger numbers represents greater similarity.
 
-####The practicality of tag similarity
+####The example for tag similarity principle
 Given the assumption that Java related tags describes feature of Java (problems, interests...), we can calculate how similar are Java, Clojure and Scala by how many of the Java related tags are also related to Clojure and Scala. In general social network this does not apply, but in this situation, given the data in this format, Tag similarity metric really intuitively explains what it does.
 
 ##Procedure for calculating tag similarity
@@ -50,19 +52,18 @@ Calculating FN can be separed in 2 different pattern matching inside of graph:
 ```
 (t1:Tag)-[:`models.SynonymTagsEdge`]-(:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag)
 ```
+where `t1.name = ourTagName`,  and result is the `distinct n`
 
 Because it is possible that two or more synonym tags are related to the same tag, we should count only tags with the different names. There is also possibility for the first and second case to overlap, so we used union of this queries before counting them.
 
-Calculating SFN can be separated in 4 different and independent pattern matching inside of graph:
-```Cypher
+Calculating SFN for cluster made of tag and its synonyms can be separated in 4 different and independent pattern matching inside of graph:
+```
 1. (t1:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag)-[:`models.RelatedTagsEdge`]-(t2:Tag)
 2. (t1:Tag)-[:`models.SynonymTagsEdge`]-(:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag)-[:`models.RelatedTagsEdge`]-(t2:Tag)
 3. (t1:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag)-[:`models.RelatedTagsEdge`]-(:Tag)-[:`models.SynonymTagsEdge`]-(t2:Tag)
 4. (t1:Tag)-[:`models.SynonymTagsEdge`]-(:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag)-[:`models.RelatedTagsEdge`]-(:Tag)-[:`models.SynonymTagsEdge`]-(t2:Tag)
 ```
-With these calculation there is one more thing that should be noticed. We don't have the value
-`number_of_FNs(firstTag + secondTag)`, but it can be expressed with previous calculated data as
-`number_of_FNs(firstTag + secondTag) = number_of_FNs(firstTag) + number_of_FNs(secondTag) - number_of_SFNs(firstTag, secondTag)` as those are calculated twice when separately counting FNs of firstTag and secondTag.
+where `t1.name = firstTag`, `t2.name = secondTag` and result is the `distinct n`
 
 ##Result
 ```
