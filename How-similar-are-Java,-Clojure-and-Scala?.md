@@ -11,17 +11,16 @@ It is used between two tags and it represents that one tag is synonym to other. 
 
 ##Used metrics
 ###Tag similarity
-Tag similarity is custom-made metric that calculates for two tags how many first neighbors (FN) tags of one tag are also first neighbors of second tag, of the sum of both first neighbors tags.
-
-![First neighbors tags example](https://raw.githubusercontent.com/QuietOne/StackExchangeAnalysis/master/wiki-img/related_tags.png)
-
-In given image, we can see that artificial-intelligence (it says artificial-..., but I know better :D ) is first neighbor of tag logic and tag lisp. In further text, they will be named as shared first neighbors (SFN), for purpose of easier explanation. 
-
+Tag similarity is custom-made metric that calculates for two tags how many first neighbors (FNs) tags of one tag are also first neighbors of second tag, of the sum of both first neighbors tags.
 ```
 tagSimilarity = number_of_SFNs(firstTag, secondTag) / count_union(FNs(firstTag), FNs(secondTag)) * 100
 ```
-
 Interval for tagSimilarity is [0,100], it is represented in percents and bigger numbers represents greater similarity.
+
+####Example:
+![First neighbors tags example](https://raw.githubusercontent.com/QuietOne/StackExchangeAnalysis/master/wiki-img/related_tags.png)
+
+In given image, we can see that artificial-intelligence (it says artificial-..., but I know better :D ) is first neighbor of tag logic and tag lisp. In further text, they will be named as shared first neighbors (SFN), for purpose of easier explanation. 
 
 ####The example for tag similarity principle
 Given the assumption that Java related tags describes feature of Java (problems, interests...), we can calculate how similar are Java, Clojure and Scala by how many of the Java related tags are also related to Clojure and Scala. In general graph this assumption does not apply, but in this situation, given the data in this format, the metric's name "Tag similarity" describes well what this metric does.
@@ -38,7 +37,7 @@ Java synonym tags are: jre, java-libraries, jdk, core-java, j2se... With these t
 2. Get synonym tags for Java, Scala and Clojure
 3. Add those tags to graph with appropriate relationships
 4. Get related Tags for all tags in graph
-5. add those tags to graph with appropriate relationships
+5. Add those tags to graph with appropriate relationships
 
 ###3. Calculating the Tag similarity
 At this stage, we have all needed data to calculate tag similarity. We just need to go through graph and count FNs and SFNs. 
