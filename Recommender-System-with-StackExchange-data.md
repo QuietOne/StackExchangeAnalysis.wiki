@@ -6,14 +6,14 @@ It is possible to recommend question:
 
 1. based on its properties (answer_counts, is_answered, score, last_activity_date...)
 2. posted by the person who is by some metrics important node in graph for the given tag)  
-3. based on some centrality degree of question for the given tag
+3. based on some centrality degree of question for the given tag (some metrics are included to calculate value of question)
 
-Implemented recommender system is hybrid of numbers 2. and 3.
+Implemented recommender system is hybrid of options 2. and 3.
 
 ##Data used for creating graph
 ###Nodes
-####Tag object
-####Question object
+####Tag node
+####Question node
 Question object with data relevant for that question, such as link, score, view_count. Unique property for questions is question_id given by StackExchange API and it is used for getting more data about that specific question.
 ###Relationships
 ####models.RelatedTagsEdge
@@ -23,9 +23,9 @@ It is used between tag and question to represent that question belongs to some t
 ####models.FAQEdge
 It is used between tag and question to represent what questions are frequently asked by some tag.
 ####models.RelatedQuestionsEdge
-It is used between two questions to represent that two questions are related. StackExchange does not defined what does it really mean, but it doesn't really matter.
+It is used between two questions to represent that two questions are related.
 ####models.SimilarTagsEdge
-It is used between two tags, and it represents that two tags are similar. This relationship is unlike others because this is not made with StackExchange API, but with tag similarity metric. If tag similarity between two tags are greater than 60, a models.SimilarTagsEdge will be created between them. 
+It is used between two tags, and it represents that two tags are similar. This relationship is unlike others because this is not made with StackExchange API, but with tag similarity metric. If tag similarity between two tags are greater than threshold, a models.SimilarTagsEdge will be created between them. In this example threshold has been set to 60% percents. The value has been decided empirically.
 ##Used metrics
 ###Tag similarity
 ##Procedure for recommending question
@@ -48,12 +48,26 @@ Getting data for recommendation is time and memory consuming.
 5. Get for all questions in graph related questions from StackExchange
 6. Add questions to the graph
 
-###2. Calculate questions
-1. Set weights for question's properties, and penalties for questions that are distant from the specified tag
-2. Getting all questions starting from the given tag to the specified depth
-3. Calculating value of question with formula
-4. Sorting questions by value
-5. Return the the specified number of questions by the greatest values
+###2. Calculating questions relevancy
+1. Setting weights for question's properties
+   Weights are constants that defines values of some question's properties such as: score, answer_count, is_answered... In this recommender system, weights used are:
+```
+weightScore = 0.5 (arbitrary chosen)
+weightAnswerCount = 0.3 (arbitrary chosen)
+weightIsAnswered = 2000 (it is set to be big enough value to get more answered questions)
+weightViewCount = 0 (adding bigger coefficient results in getting older questions, sometimes obsolete questions)
+weightBelongs = 1000000 (adding additional value for those questions that belongs to specified tag)
+```
+Weight for belonging one question to the specified tag may seem as overhead, but it important to include it in calculation because without it recommender system can recommend questions that are not so related with the specified tag, if the specified tag is not so popular in community (score for its questions is low, or there aren't many questions with that tag). It is not possible to exclude all not "so related" questions because if there aren't many or even any questions with given tag, recommender system won't return enough questions, and from the big picture, recommender system should return interesting questions to user, not only questions related to specified tag.
+2. Setting penalties for questions that are distant from the specified tag
+This has same function as the weight for the belonging one question to the specified tag. The penalty is named `alpha` and value must in interval [0,1]. 0 means that all questions that do not belong to specified tag will not be included (not recommended, as stated before), and 1 means that will be no penalties for distant questions inside graph (also not recommended). (I have used `0.05` and it gave results that I find interesting.)
+3. Getting all questions starting from the given tag to the specified depth
+4. Calculating value of question with formula
+```
+value = alpha^distance_from_tag * ((answer_count * weightAnswerCount) + (isAnswered * weightIsAnswered) + (view_count * weightViewCount) + (score * weightScore) + (belongs * weightBelongs))
+```
+5. Sorting questions by value
+6. Return the the specified number of questions by the greatest values
 
 ##Result
 Recommended questions for tag artificial-intelligence:
