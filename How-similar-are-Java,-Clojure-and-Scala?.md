@@ -15,7 +15,7 @@ It is used between two tags and it represents that one tag is synonym to other. 
 
 In given image, we can see that artificial-intelligence (it says artificial-..., but I know better :D ) is first neighbor (FN) of tag logic and tag lisp. In further text, they will be named as shared first neighbors (SFN), for purpose of easier explanation. 
 
-Tag similarity is custom-made metric that calculates for two tags how many percentage shared first neighbors are in the first neighbors of both tags.
+Tag similarity is custom-made metric that calculates for two given tags the percentage of their shared first neighbors that are also the first neighbors of both tags.
 ```
 tagSimilarity = number_of_SFNs(firstTag, secondTag) / count_union(FNs(firstTag), FNs(secondTag)) * 100
 ```
@@ -42,7 +42,7 @@ Java synonym tags are: jre, java-libraries, jdk, core-java, j2se... With these t
 At this stage, we have all needed data to calculate tag similarity. We just need to go through graph and count FNs and SFNs. 
 
 Calculating FN can be separed in 2 different pattern matching inside of graph:
-*  getting the related tag
+* getting the related tag
 ```
 (t1:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag) 
 ```
