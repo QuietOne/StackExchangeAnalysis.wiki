@@ -1,47 +1,50 @@
 ##Data used for creating topics graph
 ###Nodes
 ####Tag node
-Tag node represents category, topic defined by StackExchange. It is used by StackExchange to make clusters and filter questions. The main attribute that will be used is the "name" parameter. It is unique property for all tag objects.
+Tag node represents a category or a topic defined by StackExchange. It is used by StackExchange to make clusters and filter questions. The main property that will be used is the "name" parameter. It is unique property for all tag objects.
 ###Relationships
-All relationships are bidirectional (Images have been taken directly from Neo4j database, which only contains directional relationship, so please, ignore the direction on relationships on these images).
+All relationships are bidirectional.
+Note: Images given below were taken directly from Neo4j database, which only contains directional relationship, so, please, ignore the direction of relationships on these images.
 ####models.RelatedTagsEdge
-It is used between two tags and it represents that one tag is related to other. This relationship is given by StackExchange API.
+It is used between two tags and it represents that one tag is related to the other. This relationship is given by the StackExchange API.
 ####models.SynonymTagsEdge
-It is used between two tags and it represents that one tag is synonym to other. This relationship is also given by StackExchange API. 
+It is used between two tags and it represents that one tag is synonym to the other. This relationship is also given by the StackExchange API. 
 
 ##Used metrics
 ###Tag similarity
 ![First neighbors tags example](https://raw.githubusercontent.com/QuietOne/StackExchangeAnalysis/master/wiki-img/related_tags.png)
 
-In given image, we can see that artificial-intelligence (it says artificial-..., but I know better :D ) is first neighbor (FN) of tag logic and tag lisp. In further text, they will be named as shared first neighbors (SFN), for purpose of easier explanation. 
+In the given image above, we can see the artificial-intelligence is the first neighbor (FN) of the tag logic and the tag lisp. In the text that follows, they will be named as shared first neighbor (SFN), for purpose of easier explanation. 
 
 Tag similarity is custom-made metric that calculates for two given tags the percentage of their shared first neighbors that are also the first neighbors of both tags.
 ```
-tagSimilarity = number_of_SFNs(firstTag, secondTag) / count_union(FNs(firstTag), FNs(secondTag)) * 100
+tagSimilarity = (number_of_SFNs(firstTag, secondTag) / count_union(FNs(firstTag), FNs(secondTag))) * 100
 ```
-Interval for tagSimilarity is [0,100], it is represented in percents and bigger numbers represents greater similarity.
+Interval for tagSimilarity is [0,100], it is represented in percentages and bigger numbers represents greater similarity.
 
-####The example for tag similarity principle
-Given the assumption that Java related tags describes feature of Java (problems, interests...), we can calculate how similar are Java, Clojure and Scala by how many of the Java related tags are also related to Clojure and Scala. In general graph this assumption does not apply, but in this situation, given the data in this format, the metric's name "Tag similarity" describes well what this metric does.
+####The intuition for the tag similarity metric
+Given the assumption that tags related to Java describe features of Java (problems, interests...), we can calculate how similar are Java, Clojure and Scala by how many of the Java related tags are also related to Clojure and Scala.
 
 ##Procedure for calculating tag similarity
 ###1. Changing the metric to suit the needs of data
-Tag similarity metrics would be easy to implement if there were only one node type (tag) and only one relationship between them (models.RelatedTagsEdge). This is not the case, and so there will be changes in calculating tag similarity. The main idea of tag similarity is the same, we search for FN for models.RelatedTagsEdge, but before can do that we should group tags with models.SynonymTagsEdge between them as one complex tag. In practice this means that definition of FN will change FN will not be only the first neighbor of that tag, but the first neighbor of any its synonym tags.
+Tag similarity metrics would be easy to implement if there were only one node type (tag) and only one relationship between nodes (models.RelatedTagsEdge). This is not the case, and so there will be changes in calculating tag similarity. The main idea of tag similarity is the same, we search for FN for models.RelatedTagsEdge, but before can do that we should group tags with models.SynonymTagsEdge between them to form one complex tag. In practice this means that definition of FN will change FN will not be only the first neighbor of that tag, but the first neighbor of any its synonym tags.
 
 ####Example
 Java synonym tags are: jre, java-libraries, jdk, core-java, j2se... With these tags we have one smaller graph with nodes (Tag) and relationship (models.SynonymTagsEdge) within global graph with two types of relationships. Any tag that is in models.RelatedTagsEdge relationship with java, jre, java-libraries, jdk, core-java, j2se... is FN that will be counted for tag similarity purposes.
 
 ###2. Getting data from StackExchange API
+The process of obtaining the data and building a graph is explained on the example of three tags: Java, Scala and Clojure.
+
 1. Add Java, Scala and Clojure tags to graph
 2. Get synonym tags for Java, Scala and Clojure
-3. Add those tags to graph with appropriate relationships
-4. Get related Tags for all tags in graph
-5. Add those tags to graph with appropriate relationships
+3. Add those tags to the graph with appropriate relationships
+4. Get related tags for all tags in the graph
+5. Add those tags to the graph with appropriate relationships
 
 ###3. Calculating the Tag similarity
-At this stage, we have all needed data to calculate tag similarity. We just need to go through graph and count FNs and SFNs. 
+At this stage, we have all needed data to calculate tag similarity. We just need to go through the graph and count FNs and SFNs. 
 
-Calculating FN can be separed in 2 different pattern matching inside of graph:
+Calculating FN can be separated in 2 different pattern-matching tasks within the graph:
 * getting the related tag
 ```
 (t1:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag) 
@@ -50,11 +53,11 @@ Calculating FN can be separed in 2 different pattern matching inside of graph:
 ```
 (t1:Tag)-[:`models.SynonymTagsEdge`]-(:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag)
 ```
-where `t1.name = ourTagName`,  and result is the `distinct n`
+where `t1.name = ourTagName`,  and the result is the `distinct n`
 
-Because it is possible that two or more synonym tags are related to the same tag, we should count only tags with the different names. There is also possibility for the first and second case to overlap, so we used union of this queries before counting them.
+Because it is possible that two or more synonym tags are related to the same tag, we should count only tags with the different names. There is also possibility for the first and second case to overlap, so we used union of these queries before counting them.
 
-Calculating SFN for cluster made of tag and its synonyms can be separated in 4 different and independent pattern matching inside of graph:
+Calculating SFN for cluster made of tag and its synonyms can be separated in 4 different and independent patterns to be matched within the graph:
 ```
 1. (t1:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag)-[:`models.RelatedTagsEdge`]-(t2:Tag)
 2. (t1:Tag)-[:`models.SynonymTagsEdge`]-(:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag)-[:`models.RelatedTagsEdge`]-(t2:Tag)
