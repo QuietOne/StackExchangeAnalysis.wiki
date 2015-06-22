@@ -6,18 +6,18 @@ Questions can be recommended based on:
 
 1. their properties (answer_counts, is_answered, score, last_activity_date...)
 2. the person who posted them; in particular, that would be a person who is by some metrics important for the given tag  
-3. some centrality measure of question for the given tag (some metrics are included to calculate value of question)
+3. some centrality measure of question for the given tag.
 
 Implemented recommender system is hybrid of these three options.
 
 ##Data used for creating graph
 ###Nodes
-####Tag node
+####[Tag node](https://github.com/QuietOne/StackExchangeAnalysis/wiki/How-similar-are-Java,-Clojure-and-Scala%3F---Using-Pointwise-Mutual-Information-Metric#tag-node)
 ####Question node
 Question node keeps data relevant for the corresponding question, such as link, score, view_count... Unique property for questions is question_id assigned by the StackExchange API; it is used for getting more data about any particular question.
 ###Relationships
-####models.RelatedTagsEdge
-####models.SynonymTagsEdge
+####[models.RelatedTagsEdge](https://github.com/QuietOne/StackExchangeAnalysis/wiki/How-similar-are-Java,-Clojure-and-Scala%3F---Using-TagSimilarity-Metric#modelsrelatedtagsedge)
+####[models.SynonymTagsEdge](https://github.com/QuietOne/StackExchangeAnalysis/wiki/How-similar-are-Java,-Clojure-and-Scala%3F---Using-TagSimilarity-Metric#modelssynonymtagsedge)
 ####models.BelongsEdge
 It is used to connect a tag and a question, and to represent that the question belongs to the given tag.
 ####models.FAQEdge
@@ -27,9 +27,8 @@ It is used to connect two questions that are related.
 ####models.PMITagsEdge
 It is used to represent the PMI connection between two tags. This relationship is unlike others because this is not made based on the data obtained via the StackExchange API, but with the PMI metric. The main property is `weight` and it represents the PMI value between two tags.
 ##Used metrics
-###Pointwise mutual information
+###[Pointwise mutual information](https://github.com/QuietOne/StackExchangeAnalysis/wiki/How-similar-are-Java,-Clojure-and-Scala%3F---Using-Pointwise-Mutual-Information-Metric#pointwise-mutual-information)
 ##Procedure for recommending question
-Getting data for recommendation is time and memory consuming.
 ###1. Getting data from StackExchange API
 1. Add the specified tag (i.e., the tag requested by the user) to the graph
 2. Get the synonym tags for the specified tag
@@ -44,13 +43,13 @@ Getting data for recommendation is time and memory consuming.
       2. Calculate the PMI metric between the specified tag and the tags identified in the previous step (a), and set adequate edges between them
       3. Get FAQ from StackExchange and add them to the graph
       4. Get "random" questions from StackExchange and add it to the graph
-5. Get for all questions in the graph related questions from the StackExchange API
+5. Get for all questions in the graph related questions from the StackExchange API (getting additional  questions if there aren't enough questions that can be recommended)
 6. Add the retrieved questions to the graph
 
 ###2. Calculating questions relevancy
 1. Setting weights for the question's properties. Weights are constants that define relevancy of the question's properties such as: score, answer_count, is_answered... In this recommender system, weights used are:
-   * `weightScore = 0.8` (arbitrary chosen)
-   * `weightAnswerCount = 0.3` (arbitrary chosen)
+   * `weightScore = 0.8` (based on intuition)
+   * `weightAnswerCount = 0.3` (based on intuition)
    * `weightIsAnswered = 1`
    * `weightViewCount = 0.8` (setting higher value for this weight results in getting older questions, sometimes obsolete questions)
    * `weightCreationDate = 0.03`
@@ -66,7 +65,7 @@ Getting data for recommendation is time and memory consuming.
    ```
 value = alpha^distance_from_tag * ((answer_count * weightAnswerCount) + (isAnswered * weightIsAnswered) + (view_count * weightViewCount) + (score * weightScore) + (belongs * weightBelongs) + (creation_date * weightCreationDate) + (last_activity_date * weightLastActivityDate))
    ```
-6. Calculating and adding declustering value. Idea of declustering is to find those questions that are not obvious, questions that are not linked to the specified tag, but are similar and can open new possibilities to the user. For more information see: [link](http://www.cs.ucl.ac.uk/fileadmin/UCL-CS/research/Research_Notes/RN_11_21.pdf).
+6. Calculating and adding declustering value. Idea of declustering is to find those questions that are not obvious, questions that are not linked to the specified tag, but are similar and can open new possibilities to the user. For more information see: [Auralist: Introducing Serendipity into Music Recommendation ](http://www.cs.ucl.ac.uk/fileadmin/UCL-CS/research/Research_Notes/RN_11_21.pdf).
   1. Calculating values of tags for the specified cluster of tags using the PMI as similarity metric
   2. Adding decluster bonus value to each question that belongs to the tag in the specified for the value of the previously calculated tag value. If there are more than one tag, add value of each that question belongs to.
 7. Sorting questions by value
