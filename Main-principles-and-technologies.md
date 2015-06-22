@@ -1,6 +1,6 @@
 ###The Main Idea
 
-Because data on social network is bigger than my computer's hard disk free memory, and of course my RAM, the idea is to get only data which is necessary and to persist it.
+Because data on social network is bigger than my computer's hard disk free memory, the idea is to get only data which is necessary. Furthermore, the StackExchange API has the limited number of available requests per day, so the idea is to persist necessary data, as to have more attempts in experimenting with the data. 
 
 ###Neo4j
 
