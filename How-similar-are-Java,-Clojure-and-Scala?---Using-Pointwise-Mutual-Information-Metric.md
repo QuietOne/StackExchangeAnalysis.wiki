@@ -21,8 +21,7 @@ Pointwise mutual information (PMI), is a measure of association used in informat
 2. Finding all top tags in which those top askers were also active
 3. Calculating x as the number of different tags associated to top askers for the first tag
 4. Calculating y as the number of different tags associated to top askers for the second tag
-5. Calculating N as the number of different tags associated to top askers for both tags
-6. Calculating PMI with the formula: `pmi(x;y) = log (p(x,y)/(p(x)*p(y)))` 
+5. Calculating PMI with the formula: `pmi(x;y) = log (p(x,y)/(p(x)*p(y)))` 
 
 ##Results
 ```
