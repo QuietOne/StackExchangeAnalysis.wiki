@@ -50,9 +50,9 @@ It is used to represent the PMI connection between two tags. This relationship i
 1. Setting weights for the question's properties. Weights are constants that define relevancy of the question's properties such as: score, answer_count, is_answered... In this recommender system, weights used are:
    * `weightScore = 0.8` (based on intuition)
    * `weightAnswerCount = 0.3` (based on intuition)
-   * `weightIsAnswered = 1`
+   * `weightIsAnswered = 1` (based on intuition)
    * `weightViewCount = 0.8` (setting higher value for this weight results in getting older questions, sometimes obsolete questions)
-   * `weightCreationDate = 0.03`
+   * `weightCreationDate = 0.03` (high value results in disregarding older questions)
    * `weightLastActivityDate = 0.03` (high value results in disregarding older questions)
    * `weightBelongs = 1` (adding additional value for those questions that belong to specified tag)
 
