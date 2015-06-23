@@ -53,7 +53,7 @@ Calculating FN can be separated in 2 different pattern-matching tasks within the
 ```
 (t1:Tag)-[:`models.SynonymTagsEdge`]-(:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag)
 ```
-where `t1.name = ourTagName`,  and the result is the `distinct n`
+where `t1.name = ourTagName`,  and the result is the `distinct n`, different tags that can be matched in the previously given patterns. Those tags (named n) are the FN, we are looking for.
 
 Because it is possible that two or more synonym tags are related to the same tag, we should count only tags with the different names. There is also possibility for the first and second case to overlap, so we used union of these queries before counting them.
 
@@ -64,7 +64,7 @@ Calculating SFN for cluster made of tag and its synonyms can be separated in 4 d
 3. (t1:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag)-[:`models.RelatedTagsEdge`]-(:Tag)-[:`models.SynonymTagsEdge`]-(t2:Tag)
 4. (t1:Tag)-[:`models.SynonymTagsEdge`]-(:Tag)-[:`models.RelatedTagsEdge`]-(n:Tag)-[:`models.RelatedTagsEdge`]-(:Tag)-[:`models.SynonymTagsEdge`]-(t2:Tag)
 ```
-where `t1.name = firstTag`, `t2.name = secondTag` and result is the `distinct n`
+where `t1.name = firstTag`, `t2.name = secondTag` and result is the `distinct n`, different tags that can be matched in the previously given patterns. Those tags (named n) are the SFN, we are looking for.
 
 ##Result
 ```
