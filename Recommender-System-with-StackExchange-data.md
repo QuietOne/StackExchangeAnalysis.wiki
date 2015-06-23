@@ -66,8 +66,8 @@ It is used to represent the PMI connection between two tags. This relationship i
 value = alpha^distance_from_tag * ((answer_count * weightAnswerCount) + (isAnswered * weightIsAnswered) + (view_count * weightViewCount) + (score * weightScore) + (belongs * weightBelongs) + (creation_date * weightCreationDate) + (last_activity_date * weightLastActivityDate))
    ```
 6. Calculating and adding declustering value. Idea of declustering is to find those questions that are not obvious, questions that are not linked to the specified tag, but are similar and can open new possibilities to the user. For more information see: [Auralist: Introducing Serendipity into Music Recommendation ](http://www.cs.ucl.ac.uk/fileadmin/UCL-CS/research/Research_Notes/RN_11_21.pdf).
-  1. Calculating values of tags for the specified cluster of tags using the PMI as similarity metric
-  2. Adding decluster bonus value to each question that belongs to the tag in the specified for the value of the previously calculated tag value. If there are more than one tag, add value of each that question belongs to.
+  1. Computing tag clusters based on the PMI or some other similarity metric (e.q. jaccard index); the computation procedure is described in the referenced paper.
+  2. Adding declustering bonus value to each question using declustering value of each tag the question is associated with. Declustering value of a tag, which was computed in the previous step, reflects how well that tag is connected to the other tags in its cluster.
 7. Sorting questions by value
 8. Returning the specified number of sorted questions
 
