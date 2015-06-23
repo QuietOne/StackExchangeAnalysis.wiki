@@ -39,10 +39,10 @@ It is used to represent the PMI connection between two tags. This relationship i
    3. Get certain number of randomly selected questions related to that tag (It is not really random, but without knowing the order of given questions by StackExchange, we can treat them as random). The number of questions can be arbitrarily set at the beginning of the process to obtain different results. In its current setting, this recommender system retrives 100 questions, as it is the maximum number of questions returned by one StackExchange API call.
    4. Add questions to the graph, and connect them with the tag via the models.BelongsEdge relationship; add additional tags if needed (a question can have more than 1 tag to which it belongs)
    5. For each of those "randomly" selected questions
-      1. Get from the graph the tags it belongs to
+      1. Get from the graph the tags it belongs to (in the following text they will be named as R-tags)
       2. Calculate the PMI metric between the specified tag and the tags identified in the previous step (a), and set adequate edges between them
-      3. Get FAQ from StackExchange and add them to the graph
-      4. Get "random" questions from StackExchange and add it to the graph
+      3. Get FAQ for R-tags from StackExchange and add them to the graph
+      4. Get "random" for R-tags questions from StackExchange and add it to the graph
 5. Get for all questions in the graph related questions from the StackExchange API (getting additional  questions if there aren't enough questions that can be recommended)
 6. Add the retrieved questions to the graph
 
